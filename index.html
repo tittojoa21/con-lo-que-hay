@@ -6,6 +6,16 @@
   <title>Con lo que hay: tragos con las botellas que tenés</title>
   <meta name="description" content="Marcá las botellas que tenés en casa y mirá qué tragos podés preparar, con recetas ilustradas paso a paso.">
   <meta name="theme-color" content="#5a1233">
+  <link rel="canonical" href="https://con-lo-que-hay-six.vercel.app/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/icono-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:url" content="https://con-lo-que-hay-six.vercel.app/">
+  <meta property="og:image" content="https://con-lo-que-hay-six.vercel.app/img/portada.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:title" content="Con lo que hay">
   <meta property="og:description" content="Marcá tus botellas y mirá qué tragos te salen, paso a paso.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -18,6 +28,7 @@
     <div class="lema">
       <h1>Con lo que hay</h1>
       <p>Tocá las botellas que tenés en casa y mirá qué tragos podés preparar.</p>
+      <a id="atajo" class="atajo" href="#brindis">Ideas para brindar el 31</a>
     </div>
     <div class="escenario">
       <svg class="sol" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -31,7 +42,23 @@
   <main>
     <div id="estantes" class="pared"></div>
 
-    <section class="verano" aria-labelledby="titulo-verano">
+    <section id="brindis" class="banda noche" aria-labelledby="titulo-brindis">
+      <svg class="fuegos" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
+        <defs><g id="fuego" fill="none" stroke-width="4" stroke-linecap="round"><path d="M0-14V-34M0 14V34M-14 0H-34M14 0H34M-10-10-24-24M10 10 24 24M10-10 24-24M-10 10-24 24"/></g></defs>
+        <g transform="translate(330 52)"><use class="estalla" href="#fuego" stroke="#ffd34d"/></g>
+        <g transform="translate(236 40) scale(.7)"><use class="estalla dos" href="#fuego" stroke="#ff8fa8"/></g>
+        <g transform="translate(290 112) scale(.8)"><use class="estalla tres" href="#fuego" stroke="#7fd6c2"/></g>
+      </svg>
+      <div class="cabecera">
+        <div>
+          <h2 id="titulo-brindis">Para brindar</h2>
+          <p>Con espumante, con sidra y también sin alcohol.</p>
+        </div>
+      </div>
+      <ul id="lista-brindis" class="tira" tabindex="0" aria-label="Tragos para brindar"></ul>
+    </section>
+
+    <section id="verano" class="banda verano" aria-labelledby="titulo-verano">
       <div class="olas" aria-hidden="true"><svg class="ola atras" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q60 0 120 22T240 22 360 22 480 22 600 22 720 22 840 22 960 22 1080 22 1200 22 1320 22 1440 22V40H0Z"/></svg><svg class="ola adelante" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q60 0 120 22T240 22 360 22 480 22 600 22 720 22 840 22 960 22 1080 22 1200 22 1320 22 1440 22V40H0Z"/></svg></div>
       <div class="cabecera">
         <div>
@@ -67,6 +94,9 @@
 
   <footer>
     <p>Para mayores de 18 años. Bebé con moderación y, si tomaste, no manejes.</p>
+    <p class="firma">Creado por <a href="https://www.instagram.com/joaquin.rg04/" target="_blank" rel="noopener">titojoa</a></p>
+    <p class="pie-links"><a href="https://www.instagram.com/joaquin.rg04/" target="_blank" rel="noopener">Seguime en Instagram</a>
+      <a id="compartir-pagina" target="_blank" rel="noopener">Compartir la página por WhatsApp</a></p>
   </footer>
 
   <div id="barra" class="barra" hidden>
@@ -87,6 +117,10 @@
         <div id="r-tandas" class="tandas" role="group" aria-label="Cantidad a preparar"></div>
         <ul id="r-ing" class="ing"></ul>
         <p id="r-total" class="total" hidden></p>
+        <div class="compartir">
+          <a id="r-compartir" class="wa" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+          <a id="r-lista" target="_blank" rel="noopener">Mandar lista de compras</a>
+        </div>
         <h3>Preparación</h3>
         <ol id="r-pasos" class="pasos"></ol>
       </div>
@@ -99,6 +133,7 @@
   </dialog>
 
   <noscript><p>Esta página necesita JavaScript para mostrar las recetas.</p></noscript>
+  <script defer src="/_vercel/insights/script.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -163,5 +163,9 @@ export function estadoEn(receta, paso) {
   return receta.pasos.slice(0, paso + 1).reduce((acc, [, cambio]) => ({ ...acc, ...cambio }), {});
 }
 export const tieneGas = receta => receta.ing.some(([i]) => /coca|t.nica|soda|gaseosa|ginger|espumante|cerveza|sidra/i.test(i));
-export const vasoTerminado = receta => dibujarVaso(receta.vaso, estadoEn(receta, receta.pasos.length - 1), receta.deco, { gas: tieneGas(receta) });
+const listos = new Map(); // cada vaso terminado se dibuja una sola vez
+export function vasoTerminado(receta) {
+  if (!listos.has(receta.id)) listos.set(receta.id, dibujarVaso(receta.vaso, estadoEn(receta, receta.pasos.length - 1), receta.deco, { gas: tieneGas(receta) }));
+  return listos.get(receta.id);
+}
 export const adornoSuelto = q => `<svg viewBox="-30 -30 60 60" aria-hidden="true">${DECO[q]()}</svg>`;

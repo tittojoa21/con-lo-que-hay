@@ -1,5 +1,6 @@
-import { ESTANTES, BOTELLAS, SABORES, RECETAS, VERANO, botella } from './datos.js';
+import { ESTANTES, BOTELLAS, SABORES, RECETAS, VERANO, BRINDIS, botella } from './datos.js';
 import { dibujarBotella, dibujarVaso, estadoEn, vasoTerminado, tieneGas, adornoSuelto } from './dibujos.js';
+import { cantidad, pasoConCantidades, conBotellas, enlaceWhatsApp } from './textos.js';
 
 const $ = s => document.querySelector(s);
 const CLAVE = 'con-lo-que-hay';
@@ -26,7 +27,7 @@ $('#estantes').innerHTML = ESTANTES.map(e => `
       </button>`).join('')}</div>
   </section>`).join('');
 
-$('#sabores').innerHTML = [['', 'Todos'], ['verano', 'De verano'], ...Object.entries(SABORES)].map(([id, t]) =>
+$('#sabores').innerHTML = [['', 'Todos'], ['verano', 'De verano'], ...Object.entries(SABORES), ['cero', 'Sin alcohol']].map(([id, t]) =>
   `<button type="button" class="sabor ${id}" data-sabor="${id}">${t}</button>`).join('');
 
 /* ---------- Qué sale con lo que hay ---------- */
@@ -34,18 +35,19 @@ const cumple = req => req.split('|').some(id => tengo.has(id));
 const faltantes = r => r.b.filter(req => !cumple(req));
 
 function calcular() {
-  const lista = RECETAS.filter(r => (!sabor || (sabor === 'verano' ? r.verano : r.sabor === sabor))
+  const lista = RECETAS.filter(r => (!sabor || (sabor === 'verano' ? r.verano : sabor === 'cero' ? !r.b.length : r.sabor === sabor))
     && llano(`${r.nombre} ${r.ing.map(i => i[0]).join(' ')}`).includes(llano(busqueda.trim())));
   if (!tengo.size) return { salen: lista, casi: [] };
+  // Los sin alcohol salen siempre: se suman solo si los buscan
+  const pideCero = sabor === 'cero' || busqueda.trim();
   return {
-    salen: lista.filter(r => !faltantes(r).length).sort((a, b) => b.b.length - a.b.length),
+    salen: lista.filter(r => (r.b.length || pideCero) && !faltantes(r).length).sort((a, b) => b.b.length - a.b.length),
     casi: lista.filter(r => r.b.length > 1 && faltantes(r).length === 1),
   };
 }
 
-const conBotellas = r => r.b.map(req => { const a = req.split('|'); return a.includes('rondorado') ? 'Ron' : a.map(id => botella(id).nombre).join(' o '); }).join(', ');
 const ficha = r => `
-  <li><a class="trago ${r.sabor}" href="#trago/${r.id}">
+  <li><a class="trago ${r.sabor}" href="trago/${r.id}" data-trago="${r.id}">
     <span class="vaso">${vasoTerminado(r)}</span>
     <strong>${r.nombre}</strong>
     <span class="con">${conBotellas(r)}</span>
@@ -73,17 +75,19 @@ function pintar() {
   $('#casi').hidden = !casi.length;
   $('#lista-casi').innerHTML = visibles.map(r => {
     const f = botella(faltantes(r)[0].split('|')[0]);
-    return `<li><a href="#trago/${r.id}"><span class="vaso">${vasoTerminado(r)}</span><strong>${r.nombre}</strong></a>
+    return `<li><a href="trago/${r.id}" data-trago="${r.id}"><span class="vaso">${vasoTerminado(r)}</span><strong>${r.nombre}</strong></a>
       <button type="button" data-sumar="${f.id}">Sumar ${f.nombre}</button></li>`;
   }).join('');
   $('#mas-casi').hidden = verTodoCasi || casi.length <= 6;
   $('#mas-casi').textContent = `Ver los ${casi.length}`;
 
-  // Los de verano que ya salen con tus botellas van primero
-  const sale = r => tengo.size > 0 && !faltantes(r).length;
-  $('#lista-verano').innerHTML = RECETAS.filter(r => r.verano).sort((a, b) => sale(b) - sale(a) || VERANO.indexOf(a.id) - VERANO.indexOf(b.id)).map(r => `
-    <li><a class="flota" href="#trago/${r.id}"><span class="vaso">${vasoTerminado(r)}</span><strong>${r.nombre}</strong>
+  // En las tiras, los que ya salen con tus botellas van primero
+  const sale = r => tengo.size > 0 && r.b.length > 0 && !faltantes(r).length;
+  const tira = ids => ids.map(id => RECETAS.find(r => r.id === id)).sort((a, b) => sale(b) - sale(a)).map(r => `
+    <li><a class="flota" href="trago/${r.id}" data-trago="${r.id}"><span class="vaso">${vasoTerminado(r)}</span><strong>${r.nombre}</strong>
       <span class="con">${sale(r) ? '<b>Te sale</b>' : conBotellas(r)}</span></a></li>`).join('');
+  $('#lista-verano').innerHTML = tira(VERANO);
+  $('#lista-brindis').innerHTML = tira(BRINDIS);
 
   $('#barra').hidden = !tengo.size;
   $('#barra-texto').textContent = plural(tengo.size, 'botella', 'botellas');
@@ -135,15 +139,7 @@ $('#sorpresa').addEventListener('click', () => {
 const dlg = $('#receta');
 let actual = null, paso = 0, tandas = 1, desdeLaCarta = false;
 
-const PLURAL = { rodaja: 'rodajas', tira: 'tiras', unidad: 'unidades', cda: 'cdas', cdita: 'cditas', gota: 'gotas', pizca: 'pizcas', vaso: 'vasos', gajo: 'gajos', ramito: 'ramitos' };
-function cantidad([, q, u]) {
-  const t = q * tandas;
-  if (u === 'ml' && t >= 1000) return `${(t / 1000).toLocaleString('es-AR')} l`;
-  if (u === 'g' && t >= 1000) return `${(t / 1000).toLocaleString('es-AR')} kg`;
-  if (t === .5) return `½ ${u}`;
-  return `${t} ${t > 1 && PLURAL[u] ? PLURAL[u] : u}`;
-}
-const conCantidades = txt => txt.replace(/\{(\d)\}/g, (_, i) => `<b>${cantidad(actual.ing[i])}</b>`);
+const conCantidades = txt => pasoConCantidades(txt, actual, tandas, c => `<b>${c}</b>`);
 const ENVASES = { melon: ['melón', 'melones'], sandia: ['sandía', 'sandías'], viajero: ['viajero', 'viajeros'], tanda: ['tanda', 'tandas'] };
 const envase = () => actual.medida ? ENVASES[actual.medida] : actual.vaso === 'jarra' ? ['jarra', 'jarras'] : ['trago', 'tragos'];
 
@@ -156,11 +152,15 @@ function pintarReceta() {
   $('#r-datos').textContent = `${SABORES[r.sabor]}${r.rinde ? `. Rinde ${r.rinde * tandas} vasos` : ''}`;
   $('#r-tandas').innerHTML = [1, 2, 4].map(t =>
     `<button type="button" data-tandas="${t}" aria-pressed="${t === tandas}">${plural(t, uno, varios)}</button>`).join('');
-  $('#r-ing').innerHTML = r.ing.map(i => `<li><span>${i[0]}</span>${i[1] ? `<b>${cantidad(i)}</b>` : '<b>a gusto</b>'}</li>`).join('');
+  $('#r-ing').innerHTML = r.ing.map(i => `<li><span>${i[0]}</span>${i[1] ? `<b>${cantidad(i, tandas)}</b>` : '<b>a gusto</b>'}</li>`).join('');
   $('#r-total').hidden = tandas === 1;
   $('#r-total').textContent = `Las cantidades son el total para ${tandas} ${varios}. Repartilas en partes iguales.`;
   $('#r-pasos').innerHTML = r.pasos.map(([t], i) =>
     `<li><button type="button" data-paso="${i}">${conCantidades(t)}</button></li>`).join('');
+  const lista = r.ing.map(i => `• ${i[0]}${i[1] ? `: ${cantidad(i, tandas)}` : ''}`).join('\n');
+  const link = `${location.origin}/trago/${r.id}`;
+  $('#r-compartir').href = enlaceWhatsApp(`Mirá este trago: ${r.nombre} 🍹\n${link}`);
+  $('#r-lista').href = enlaceWhatsApp(`Lista para ${r.nombre} (${plural(tandas, uno, varios)}):\n${lista}\n\nReceta: ${link}`);
   irAPaso(paso, false);
 }
 
@@ -215,6 +215,19 @@ function brindar() {
 }
 function terminarBrindis() { clearTimeout(brindando); brindando = 0; dlg.querySelector('.brindis')?.remove(); }
 
+/* La pantalla no se apaga mientras seguís una receta */
+let vigilia = null;
+async function pantallaEncendida(si) {
+  try {
+    if (si && !vigilia && document.visibilityState === 'visible') {
+      vigilia = await navigator.wakeLock?.request('screen') ?? null;
+      vigilia?.addEventListener('release', () => { vigilia = null; });
+      if (!dlg.open) pantallaEncendida(false);
+    } else if (!si) await vigilia?.release();
+  } catch { /* el navegador no lo permite */ }
+}
+document.addEventListener('visibilitychange', () => { if (dlg.open) pantallaEncendida(true); });
+
 function cerrar() {
   if (desdeLaCarta) history.back();
   else { history.replaceState(null, '', location.pathname + location.search); ruta(); }
@@ -223,20 +236,34 @@ function ruta() {
   terminarBrindis();
   const id = location.hash.match(/^#trago\/(.+)$/)?.[1];
   const r = RECETAS.find(x => x.id === id);
-  if (!r) { if (dlg.open) dlg.close(); actual = null; desdeLaCarta = false; document.title = 'Con lo que hay: tragos con las botellas que tenés'; return; }
+  if (!r) { if (dlg.open) dlg.close(); pantallaEncendida(false); actual = null; desdeLaCarta = false; document.title = 'Con lo que hay: tragos con las botellas que tenés'; return; }
   actual = r; paso = 0; tandas = 1;
   document.title = `${r.nombre}, paso a paso`;
   pintarReceta();
   if (!dlg.open) dlg.showModal();
+  pantallaEncendida(true);
   dlg.scrollTop = 0;
   $('#r-cuerpo').scrollTop = 0;
 }
+// Los links llevan a la página propia del trago; acá se abren en el momento
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-trago]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  location.hash = `trago/${a.dataset.trago}`;
+});
 addEventListener('hashchange', () => { desdeLaCarta = true; ruta(); });
 
 /* ---------- Portada ---------- */
+{ // Según la fecha, la portada invita a brindar o a refrescarse
+  const hoy = new Date(), mes = hoy.getMonth(), dia = hoy.getDate();
+  const fiestas = (mes === 11 && dia >= 8) || (mes === 0 && dia === 1);
+  if (!fiestas) { $('#atajo').href = '#verano'; $('#atajo').textContent = 'Ver tragos de verano'; }
+  $('#compartir-pagina').href = enlaceWhatsApp(`Marcás las botellas que tenés en casa y te dice qué tragos podés hacer 🍹\n${location.origin}`);
+}
 $('#mostrador').innerHTML = ['mojito', 'fernet-con-coca', 'daiquiri-frutilla', 'aperol-spritz', 'tequila-sunrise'].map(id => {
   const r = RECETAS.find(x => x.id === id);
-  return `<a href="#trago/${id}" aria-label="${r.nombre}">${vasoTerminado(r)}</a>`;
+  return `<a href="trago/${id}" data-trago="${id}" aria-label="${r.nombre}">${vasoTerminado(r)}</a>`;
 }).join('');
 const LUCES = ['#ffd34d', '#ff6f61', '#7fd6c2', '#ff9ec4'];
 $('#guirnalda').innerHTML = `<svg viewBox="0 0 1200 70" preserveAspectRatio="xMidYMin slice">

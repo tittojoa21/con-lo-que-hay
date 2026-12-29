@@ -58,6 +58,9 @@ export const VERANO = `sandia-loca daiquiri-frutilla melon-con-vino sex-on-the-b
   caipi-maracuya gin-frutos-rojos gin-limonada bellini sangria-blanca sea-breeze anana-fizz
   campari-spritz cerveza-pomelo durazno-tonic`.split(/\s+/);
 
+// Los de esta lista aparecen en la sección para brindar.
+export const BRINDIS = `lemon-champ anana-fizz rossini clerico-sidra sidra-aperol bellini french-75 clerico limoncello-spritz mimosa hesperidina-spritz sbagliato brindis-cero`.split(/\s+/);
+
 /*
   b:     botellas necesarias. 'ron|rondorado' = sirve cualquiera de las dos.
   ing:   [nombre, cantidad, unidad]. Sin cantidad = a gusto.
@@ -570,4 +573,44 @@ export const RECETAS = [
     [['Pisco', 60, 'ml'], ['Pulpa de maracuyá colada', 40, 'ml'], ['Almíbar', 25, 'ml'], ['Jugo de limón', 10, 'ml'], ['Hielo']],
     [['En la coctelera con hielo, poné {0} de pisco, {1} de maracuyá, {2} de almíbar y {3} de limón.', { r: 'coctelera', h: 1, l: '#fbbf3c:.5' }], ['Batí 15 segundos.', { s: 1 }],
      ['Colalo a la copa.', { r: 0, s: 0, h: 0, l: '#fbc64f:.7', e: .1 }], ['Decorá con maracuyá.', { d: 1 }]]),
+  r('rossini', 'Espumante con frutillas', 'dulce', 'flauta', 'frutilla', ['espumante'],
+    'Puré de frutillas y burbujas, para las 12 en punto.',
+    [['Frutillas', 60, 'g'], ['Espumante bien frío', 100, 'ml'], ['Azúcar', 1, 'cdita']],
+    [['Licuá {0} de frutillas con {2} de azúcar y colalo.', { r: 'coctelera', s: 1, l: '#ee4a63:.34' }], ['Poné el puré en la copa.', { r: 0, s: 0, l: '#ee4a63:.28' }],
+     ['Volcá {1} de espumante de a poco.', { l: '#f58c9b:.8', e: .06 }], ['Decorá con una frutilla.', { d: 1 }]]),
+  r('sidra-aperol', 'Sidra con Aperol', 'fresco', 'copon', 'naranja', ['sidra', 'aperol'],
+    'El spritz de las Fiestas, con la sidra que siempre sobra.',
+    [['Sidra bien fría', 120, 'ml'], ['Aperol', 40, 'ml'], ['Naranja', 1, 'rodaja'], ['Hielo']],
+    [['Llená un copón con hielo.', { h: 1 }], ['Serví {1} de Aperol.', { l: 'aperol:.22' }], ['Completá con {0} de sidra y revolvé suave.', { l: '#fba04a:.8' }], ['Decorá con naranja.', { d: 1 }]]),
+
+  // Sin alcohol
+  r('limonada', 'Limonada con menta y jengibre', 'fresco', 'largo', 'limon menta', [],
+    'La que se termina primero, siempre.',
+    [['Jugo de limón', 40, 'ml'], ['Almíbar', 30, 'ml'], ['Jengibre rallado', 1, 'cdita'], ['Menta', 8, 'hojas'], ['Agua o soda', 180, 'ml'], ['Hielo']],
+    [['Apretá {3} de menta en el vaso con {1} de almíbar y {2} de jengibre.', { a: 'menta', l: 'limon:.1' }], ['Sumá {0} de jugo de limón y hielo.', { h: 1, l: 'limon:.26' }],
+     ['Completá con {4} de agua o soda.', { l: '#f3f3b4:.82' }], ['Decorá con limón y menta.', { d: 1 }]]),
+  r('mojito-cero', 'Mojito sin alcohol', 'fresco', 'largo', 'menta', [],
+    'Todo el mojito, nada de ron.',
+    [['Jugo de lima', 30, 'ml'], ['Azúcar', 2, 'cditas'], ['Menta', 10, 'hojas'], ['Gaseosa lima-limón', 60, 'ml'], ['Soda', 100, 'ml'], ['Hielo picado']],
+    [['Apretá {2} de menta con {1} de azúcar y {0} de lima.', { a: 'menta', l: 'lima:.14' }], ['Llená con hielo picado.', { h: 2 }],
+     ['Sumá {3} de gaseosa y {4} de soda. Revolvé desde abajo.', { l: '#e3f1d0:.82' }], ['Coroná con un ramito de menta.', { d: 1 }]]),
+  r('pina-colada-cero', 'Piña colada sin alcohol', 'dulce', 'copon', 'anana sombrilla', [],
+    'Cremosa, fría y con sombrillita.',
+    [['Jugo de ananá', 120, 'ml'], ['Crema de coco', 50, 'ml'], ['Ananá', 2, 'rodajas'], ['Hielo', 1, 'vaso']],
+    [['Poné en la licuadora {0} de jugo, {1} de crema de coco y {2} de ananá.', { r: 'coctelera', l: 'crema:.44' }], ['Agregá {3} de hielo y licuá hasta que quede cremoso.', { h: 2, s: 1, l: 'crema:.6' }],
+     ['Serví en un copón.', { r: 0, s: 0, h: 0, f: 1, l: '#fdf3cf:.92' }], ['Decorá con ananá.', { d: 1 }]]),
+  r('granizado-sandia', 'Granizado de sandía', 'dulce', 'corto', 'sandia', [],
+    'Sandía congelada y lima. Tres minutos.',
+    [['Sandía en cubos, congelada', 250, 'g'], ['Jugo de lima', 20, 'ml'], ['Azúcar', 1, 'cdita']],
+    [['Congelá los cubos de sandía sin semillas desde la noche anterior.', {}], ['Licuá {0} de sandía con {1} de lima y {2} de azúcar.', { r: 'coctelera', s: 1, l: '#f2505f:.6' }],
+     ['Servilo enseguida.', { r: 0, s: 0, l: '#f7707a:.9' }], ['Decorá con una cuña de sandía.', { d: 1 }]]),
+  r('clerico-cero', 'Clericó sin alcohol', 'dulce', 'jarra', 'naranja', [],
+    'La jarra para los chicos y para quien maneja.',
+    [['Jugo de manzana frío', 750, 'ml'], ['Jugo de naranja', 200, 'ml'], ['Durazno, manzana y frutillas', 500, 'g'], ['Soda', 400, 'ml'], ['Hielo']],
+    [['Cortá {2} de fruta en cubos y ponela en la jarra.', { a: 'fruta' }], ['Agregá {1} de naranja y {0} de jugo de manzana.', { l: '#f8cf63:.6' }],
+     ['Llevá a la heladera 30 minutos.', {}], ['Al servir, sumá {3} de soda y hielo.', { h: 1, l: '#f8dc86:.84', d: 1 }]], { rinde: 7 }),
+  r('brindis-cero', 'Brindis sin alcohol', 'dulce', 'flauta', 'frutilla', [],
+    'Burbujas y granadina, para que nadie quede sin copa.',
+    [['Granadina', 10, 'ml'], ['Jugo de manzana frío', 60, 'ml'], ['Soda bien fría', 80, 'ml'], ['Frutilla', 1, 'unidad']],
+    [['Serví {0} de granadina en la copa.', { l: 'granadina:.12' }], ['Sumá {1} de jugo de manzana, despacio.', { l: 'granadina:.12,#f8cf63:.3' }], ['Completá con {2} de soda.', { l: '#f58a7c:.8', e: .05 }], ['Decorá con una frutilla.', { d: 1 }]]),
 ];
