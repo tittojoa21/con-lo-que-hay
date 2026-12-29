@@ -29,6 +29,7 @@
       <h1>Con lo que hay</h1>
       <p>Tocá las botellas que tenés en casa y mirá qué tragos podés preparar.</p>
       <a id="atajo" class="atajo" href="#brindis">Ideas para brindar el 31</a>
+      <a class="atajo lleno" href="#juntada">Armar una juntada</a>
     </div>
     <div class="escenario">
       <svg class="sol" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -40,7 +41,13 @@
   </header>
 
   <main>
-    <div id="estantes" class="pared"></div>
+    <div class="pared">
+      <div id="prestada" class="aviso" role="status" hidden>
+        <p><strong>Te compartieron una barra.</strong> Mirá qué tragos salen con estas botellas.</p>
+        <div><button type="button" id="sumar-mias" class="boton">Sumar las mías</button><button type="button" id="volver-mia">Usar solo las mías</button></div>
+      </div>
+      <div id="estantes"></div>
+    </div>
 
     <section id="brindis" class="banda noche" aria-labelledby="titulo-brindis">
       <svg class="fuegos" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
@@ -76,7 +83,10 @@
           <h2 id="titulo-carta" tabindex="-1">Toda la carta</h2>
           <p id="bajada-carta"></p>
         </div>
-        <button type="button" id="sorpresa" class="boton">Elegí por mí</button>
+        <div class="acciones">
+          <button type="button" id="sorpresa" class="boton">Elegí por mí</button>
+          <a id="compartir-barra" class="contorno" target="_blank" rel="noopener" hidden>Compartir mi barra</a>
+        </div>
       </div>
       <label class="busca"><span>Buscar por trago o ingrediente</span>
         <input id="buscar" type="search" placeholder="Maracuyá, coca, menta…" autocomplete="off"></label>
@@ -99,9 +109,10 @@
       <a id="compartir-pagina" target="_blank" rel="noopener">Compartir la página por WhatsApp</a></p>
   </footer>
 
-  <div id="barra" class="barra" hidden>
-    <span id="barra-texto"></span>
-    <button type="button" id="vaciar">Vaciar</button>
+  <div id="barra" class="barra" role="region" aria-label="Tu selección" hidden>
+    <div id="barra-botellas"><span id="barra-texto"></span>
+      <button type="button" id="vaciar">Vaciar</button></div>
+    <a id="barra-juntada" class="contorno" href="#juntada" hidden></a>
     <button type="button" id="barra-ver" class="boton"></button>
   </div>
 
@@ -113,9 +124,14 @@
         <h2 id="r-nombre"></h2>
         <p id="r-bajada"></p>
         <p id="r-datos" class="datos"></p>
+        <div class="guardar">
+          <button type="button" id="r-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13Z"/></svg><span></span></button>
+          <button type="button" id="r-juntada" aria-pressed="false"></button>
+        </div>
         <h3>Ingredientes</h3>
         <div id="r-tandas" class="tandas" role="group" aria-label="Cantidad a preparar"></div>
         <ul id="r-ing" class="ing"></ul>
+        <ul id="r-cambios" class="cambios"></ul>
         <div class="compartir">
           <a id="r-compartir" class="wa" target="_blank" rel="noopener">Compartir por WhatsApp</a>
           <a id="r-lista" target="_blank" rel="noopener">Mandar lista de compras</a>
@@ -128,6 +144,31 @@
         <button type="button" id="r-atras">Atrás</button>
         <span id="r-progreso" aria-live="polite"></span>
         <button type="button" id="r-siguiente" class="boton"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="juntada" class="juntada" aria-labelledby="j-titulo">
+    <button type="button" id="j-cerrar" class="cerrar" aria-label="Cerrar juntada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+    <div class="j-cuerpo">
+      <h2 id="j-titulo" tabindex="-1">Armá la juntada</h2>
+      <p>Elegí los tragos y te hacemos una sola lista de compras.</p>
+      <div class="j-gente"><strong id="j-cuantos">¿Cuántos son?</strong><div id="j-gente"></div></div>
+      <h3>Tragos</h3>
+      <ul id="j-tragos" class="j-tragos"></ul>
+      <div id="j-cero" class="aviso" hidden><p>Sumá uno sin alcohol para quien maneja.</p><button type="button" class="boton" data-j-sumar="limonada">Sumar limonada</button></div>
+      <h3 id="j-ideas-titulo">Sumá un trago</h3>
+      <ul id="j-ideas" class="j-ideas" tabindex="0" aria-labelledby="j-ideas-titulo"></ul>
+      <div id="j-compras" hidden>
+        <h3>Lista de compras</h3>
+        <p>Cantidades aproximadas, redondeadas para que no falte.</p>
+        <ul id="j-lista" class="j-lista"></ul>
+        <div id="j-tengo" hidden><h4>Ya lo tenés en tu barra</h4><ul id="j-lista-tengo" class="j-lista"></ul></div>
+        <div class="compartir">
+          <a id="j-mandar" class="wa" target="_blank" rel="noopener">Mandar la lista por WhatsApp</a>
+          <a id="j-invitar" target="_blank" rel="noopener">Compartir el menú</a>
+        </div>
+        <button type="button" id="j-vaciar" class="vaciar">Empezar de nuevo</button>
       </div>
     </div>
   </dialog>

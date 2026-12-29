@@ -1,14 +1,44 @@
 import { ESTANTES, BOTELLAS, SABORES, RECETAS, VERANO, BRINDIS, botella } from './datos.js';
 import { dibujarBotella, dibujarVaso, estadoEn, vasoTerminado, tieneGas, adornoSuelto } from './dibujos.js';
-import { cantidad, pasoConCantidades, conBotellas, enlaceWhatsApp } from './textos.js';
+import { cantidad, pasoConCantidades, conBotellas, enlaceWhatsApp, cambiosDe } from './textos.js';
+import { listaDeCompras } from './compras.js';
 
 const $ = s => document.querySelector(s);
 const CLAVE = 'con-lo-que-hay';
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-let guardadas = [];
-try { guardadas = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch { /* sin almacenamiento */ }
-const tengo = new Set(guardadas.filter(id => botella(id)));
+const leer = (clave, porDefecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? porDefecto; } catch { return porDefecto; } };
+const anotar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch { /* sin almacenamiento */ } };
+const receta = id => RECETAS.find(r => r.id === id);
+const misBotellas = () => [].concat(leer(CLAVE, [])).filter(id => botella(id));
+const tengo = new Set(misBotellas());
+const favoritos = new Set([].concat(leer(`${CLAVE}-favoritos`, [])).filter(receta));
+let directo = false;
+
+// La juntada: cuánta gente y cuántos vasos de cada trago
+const entre = (n, min, max) => Math.min(max, Math.max(min, Math.round(n) || min));
+const juntada = { gente: 6, tragos: new Map(), marcadas: new Set() };
+function cargarJuntada({ gente, tragos, marcadas } = {}) {
+  juntada.gente = entre(gente || 6, 1, 60);
+  juntada.tragos = new Map((Array.isArray(tragos) ? tragos : []).filter(t => receta(t?.[0])).slice(0, 12).map(([id, n]) => [id, entre(n, 1, 200)]));
+  juntada.marcadas = new Set(Array.isArray(marcadas) ? marcadas : []);
+}
+cargarJuntada(leer(`${CLAVE}-juntada`, {}));
+
+// Links compartidos: ?barra=gin,campari o ?juntada=6;negroni:6,mojito:4
+const enLink = new URLSearchParams(location.search);
+let prestada = false;
+if (enLink.has('barra')) {
+  const ids = enLink.get('barra').split(',').filter(id => botella(id));
+  if (ids.length) { prestada = true; tengo.clear(); ids.forEach(id => tengo.add(id)); }
+}
+let abrirJuntada = false;
+if (enLink.has('juntada')) {
+  const [gente, tragos = ''] = enLink.get('juntada').split(';');
+  cargarJuntada({ gente, tragos: tragos.split(',').map(t => t.split(':')) });
+  abrirJuntada = true;
+}
+if (prestada || abrirJuntada) history.replaceState(null, '', location.pathname + (abrirJuntada ? '#juntada' : location.hash));
 let sabor = '';
 let verTodoCasi = false;
 let verTodos = false;
@@ -27,19 +57,21 @@ $('#estantes').innerHTML = ESTANTES.map(e => `
       </button>`).join('')}</div>
   </section>`).join('');
 
-$('#sabores').innerHTML = [['', 'Todos'], ['verano', 'De verano'], ...Object.entries(SABORES), ['cero', 'Sin alcohol']].map(([id, t]) =>
-  `<button type="button" class="sabor ${id}" data-sabor="${id}">${t}</button>`).join('');
+$('#sabores').innerHTML = [['', 'Todos'], ['verano', 'De verano'], ...Object.entries(SABORES), ['cero', 'Sin alcohol'], ['guardados', 'Guardados']].map(([id, t]) =>
+  `<button type="button" class="sabor ${id}" data-sabor="${id}">${t}</button>`).join('')
+  + '<button type="button" class="sabor" data-directo>Sin coctelera ni licuadora</button>';
 
 /* ---------- Qué sale con lo que hay ---------- */
 const cumple = req => req.split('|').some(id => tengo.has(id));
 const faltantes = r => r.b.filter(req => !cumple(req));
 
 function calcular() {
-  const lista = RECETAS.filter(r => (!sabor || (sabor === 'verano' ? r.verano : sabor === 'cero' ? !r.b.length : r.sabor === sabor))
+  const lista = RECETAS.filter(r => (!sabor || (sabor === 'verano' ? r.verano : sabor === 'cero' ? !r.b.length : sabor === 'guardados' ? favoritos.has(r.id) : r.sabor === sabor))
+    && (!directo || r.directo)
     && llano(`${r.nombre} ${r.ing.map(i => i[0]).join(' ')}`).includes(llano(busqueda.trim())));
   if (!tengo.size) return { salen: lista, casi: [] };
   // Los sin alcohol salen siempre: se suman solo si los buscan
-  const pideCero = sabor === 'cero' || busqueda.trim();
+  const pideCero = sabor === 'cero' || sabor === 'guardados' || busqueda.trim();
   return {
     salen: lista.filter(r => (r.b.length || pideCero) && !faltantes(r).length).sort((a, b) => b.b.length - a.b.length),
     casi: lista.filter(r => r.b.length > 1 && faltantes(r).length === 1),
@@ -48,6 +80,7 @@ function calcular() {
 
 const ficha = r => `
   <li><a class="trago ${r.sabor}" href="trago/${r.id}" data-trago="${r.id}">
+    ${favoritos.has(r.id) ? '<svg class="corazon" viewBox="0 0 24 24" role="img" aria-label="Guardado"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13Z"/></svg>' : ''}
     <span class="vaso">${vasoTerminado(r)}</span>
     <strong>${r.nombre}</strong>
     <span class="con">${conBotellas(r)}</span>
@@ -56,7 +89,10 @@ const ficha = r => `
 function pintar() {
   const { salen, casi } = calcular();
   document.querySelectorAll('.botella').forEach(b => b.setAttribute('aria-pressed', tengo.has(b.dataset.id)));
-  document.querySelectorAll('.sabor').forEach(b => b.setAttribute('aria-pressed', b.dataset.sabor === sabor));
+  document.querySelectorAll('.sabor').forEach(b => b.setAttribute('aria-pressed', 'directo' in b.dataset ? directo : b.dataset.sabor === sabor));
+  $('.sabor.guardados').hidden = !favoritos.size && sabor !== 'guardados';
+  $('#prestada').hidden = !prestada;
+  $('#sumar-mias').hidden = !misBotellas().length;
 
   $('#titulo-carta').textContent = !salen.length && busqueda ? 'No hay tragos con esa búsqueda'
     : !tengo.size ? 'Toda la carta'
@@ -89,10 +125,15 @@ function pintar() {
   $('#lista-verano').innerHTML = tira(VERANO);
   $('#lista-brindis').innerHTML = tira(BRINDIS);
 
-  $('#barra').hidden = !tengo.size;
+  $('#compartir-barra').hidden = !tengo.size;
+  $('#compartir-barra').href = enlaceWhatsApp(`Esto es lo que tengo en casa. ¿Qué tomamos? 🍹\n${location.origin}/?barra=${[...tengo].join(',')}`);
+  $('#barra').hidden = !tengo.size && !juntada.tragos.size;
+  $('#barra-botellas').hidden = $('#barra-ver').hidden = !tengo.size;
+  $('#barra-juntada').hidden = !juntada.tragos.size;
+  $('#barra-juntada').textContent = `Juntada (${juntada.tragos.size})`;
   $('#barra-texto').textContent = plural(tengo.size, 'botella', 'botellas');
   $('#barra-ver').textContent = salen.length ? `Ver ${plural(salen.length, 'trago', 'tragos')}` : 'Ver qué falta';
-  document.body.classList.toggle('con-barra', tengo.size > 0);
+  document.body.classList.toggle('con-barra', !$('#barra').hidden);
 }
 
 function alternar(id, valor = !tengo.has(id)) {
@@ -101,7 +142,7 @@ function alternar(id, valor = !tengo.has(id)) {
 }
 function guardar() {
   verTodoCasi = false; verTodos = false;
-  try { localStorage.setItem(CLAVE, JSON.stringify([...tengo])); } catch { /* sin almacenamiento */ }
+  if (!prestada) anotar(CLAVE, [...tengo]);
   pintar();
 }
 
@@ -115,6 +156,7 @@ $('#estantes').addEventListener('click', e => {
 });
 $('#sabores').addEventListener('click', e => {
   const b = e.target.closest('.sabor');
+  if (b && 'directo' in b.dataset) { directo = !directo; verTodos = false; pintar(); return; }
   if (b) { sabor = b.dataset.sabor; verTodos = false; verTodoCasi = false; pintar(); }
 });
 $('#lista-casi').addEventListener('click', e => {
@@ -127,6 +169,8 @@ $('#mas-tragos').addEventListener('click', () => {
   $(`#tragos li:nth-child(${TANDA + 1}) a`).focus();
 });
 $('#mas-casi').addEventListener('click', () => { verTodoCasi = true; pintar(); });
+$('#sumar-mias').addEventListener('click', () => { misBotellas().forEach(id => tengo.add(id)); prestada = false; guardar(); });
+$('#volver-mia').addEventListener('click', () => { tengo.clear(); misBotellas().forEach(id => tengo.add(id)); prestada = false; guardar(); });
 $('#vaciar').addEventListener('click', () => { tengo.clear(); guardar(); });
 $('#barra-ver').addEventListener('click', () => $('#carta').scrollIntoView());
 $('#sorpresa').addEventListener('click', () => {
@@ -141,7 +185,7 @@ let actual = null, paso = 0, tandas = 1, desdeLaCarta = false;
 
 const conCantidades = txt => pasoConCantidades(txt, actual, 1, c => `<b>${c}</b>`);
 const ENVASES = { melon: ['melón', 'melones'], sandia: ['sandía', 'sandías'], viajero: ['viajero', 'viajeros'], tanda: ['tanda', 'tandas'] };
-const envase = () => actual.medida ? ENVASES[actual.medida] : actual.vaso === 'jarra' ? ['jarra', 'jarras'] : ['trago', 'tragos'];
+const envase = (r = actual) => r.medida ? ENVASES[r.medida] : r.vaso === 'jarra' ? ['jarra', 'jarras'] : ['trago', 'tragos'];
 
 // Cómo se llama el recipiente donde va cada trago: "cada copa", "cada vaso"
 const recipiente = () => actual.medida === 'tanda' || !['largo', 'corto', 'copa', 'copon', 'flauta', 'chopp'].includes(actual.vaso)
@@ -164,6 +208,8 @@ function pintarReceta() {
   $('#r-total').textContent = `Las medidas de los pasos son para 1 ${cada}. Repetilos ${tandas} veces, una por cada ${cada}.`;
   $('#r-cartel').hidden = !varias;
   $('#r-cartel').textContent = `Medidas para 1 ${cada}`;
+  $('#r-cambios').innerHTML = cambiosDe(r).map(c => `<li>${c}</li>`).join('');
+  pintarGuardados();
   $('#r-pasos').innerHTML = r.pasos.map(([t], i) =>
     `<li><button type="button" data-paso="${i}">${conCantidades(t)}</button></li>`).join('');
   const lista = r.ing.map(i => `• ${i[0]}${i[1] ? `: ${cantidad(i, tandas)}` : ''}`).join('\n');
@@ -172,6 +218,23 @@ function pintarReceta() {
   $('#r-lista').href = enlaceWhatsApp(`Lista para ${r.nombre} (${plural(tandas, uno, varios)}):\n${lista}\n\nReceta: ${link}`);
   irAPaso(paso, false);
 }
+
+function pintarGuardados() {
+  const fav = favoritos.has(actual.id), va = juntada.tragos.has(actual.id);
+  $('#r-fav').setAttribute('aria-pressed', fav);
+  $('#r-fav span').textContent = fav ? 'Guardado' : 'Guardar';
+  $('#r-juntada').setAttribute('aria-pressed', va);
+  $('#r-juntada').textContent = va ? 'En la juntada' : 'Sumar a la juntada';
+}
+$('#r-fav').addEventListener('click', () => {
+  favoritos.has(actual.id) ? favoritos.delete(actual.id) : favoritos.add(actual.id);
+  anotar(`${CLAVE}-favoritos`, [...favoritos]);
+  pintarGuardados(); pintar();
+});
+$('#r-juntada').addEventListener('click', () => {
+  juntada.tragos.has(actual.id) ? juntada.tragos.delete(actual.id) : juntada.tragos.set(actual.id, juntada.gente);
+  guardarJuntada(); pintarGuardados();
+});
 
 function irAPaso(i, animar = true) {
   const previo = estadoEn(actual, paso);
@@ -241,11 +304,83 @@ function cerrar() {
   if (desdeLaCarta) history.back();
   else { history.replaceState(null, '', location.pathname + location.search); ruta(); }
 }
+/* ---------- Juntada ---------- */
+const jdlg = $('#juntada');
+function guardarJuntada() {
+  anotar(`${CLAVE}-juntada`, { gente: juntada.gente, tragos: [...juntada.tragos], marcadas: [...juntada.marcadas] });
+  pintar();
+  if (jdlg.open) pintarJuntada();
+}
+const contador = (n, que, dato) => `<div class="contador"><button type="button" ${dato}="-1" aria-label="Menos ${que}"${n <= 1 ? ' disabled' : ''}>−</button><output>${n}</output><button type="button" ${dato}="1" aria-label="Más ${que}">+</button></div>`;
+
+function pintarJuntada() {
+  const { gente, tragos, marcadas } = juntada;
+  $('#j-gente').innerHTML = contador(gente, 'personas', 'data-j-gente');
+  $('#j-tragos').innerHTML = [...tragos].map(([id, n]) => {
+    const r = receta(id), veces = r.rinde && Math.ceil(n / r.rinde);
+    const [uno, varios] = r.rinde ? envase(r) : [];
+    return `<li data-id="${id}"><a href="trago/${id}" data-trago="${id}"><span class="vaso">${vasoTerminado(r)}</span><span><strong>${r.nombre}</strong>${veces ? `<small>${plural(veces, uno, varios)}</small>` : ''}</span></a>
+      <div class="j-cant">${contador(n, `vasos de ${r.nombre}`, 'data-j-vasos')}<small>${n === 1 ? 'vaso' : 'vasos'}</small></div>
+      <button type="button" class="j-sacar" data-j-sacar aria-label="Sacar ${r.nombre}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></li>`;
+  }).join('') || '<li class="vacio">Todavía no elegiste ninguno. Empezá por una de estas ideas.</li>';
+
+  $('#j-cero').hidden = !tragos.size || [...tragos.keys()].some(id => !receta(id).b.length);
+  const sale = r => tengo.size > 0 && r.b.length > 0 && !faltantes(r).length;
+  $('#j-ideas').innerHTML = [...new Set([...RECETAS.filter(r => favoritos.has(r.id)), ...RECETAS.filter(sale), ...[...BRINDIS, ...VERANO].map(receta)])]
+    .filter(r => !tragos.has(r.id)).slice(0, 14)
+    .map(r => `<li><button type="button" data-j-sumar="${r.id}" aria-label="Sumar ${r.nombre}"><span class="vaso">${vasoTerminado(r)}</span><strong>${r.nombre}</strong></button></li>`).join('');
+
+  const lista = listaDeCompras([...tragos]);
+  const yaTengo = x => x.opciones?.some(id => tengo.has(id));
+  const falta = lista.filter(x => !yaTengo(x)), hay = lista.filter(yaTengo);
+  $('#j-compras').hidden = !tragos.size;
+  $('#j-lista').innerHTML = falta.map(x => `<li><label><input type="checkbox" value="${x.nombre}"${marcadas.has(x.nombre) ? ' checked' : ''}><span>${x.nombre}</span><b>${x.cantidad}</b></label></li>`).join('');
+  $('#j-tengo').hidden = !hay.length;
+  $('#j-lista-tengo').innerHTML = hay.map(x => `<li><span>${x.nombre}</span><b>${x.cantidad}</b></li>`).join('');
+
+  const menu = [...tragos].map(([id, n]) => `• ${receta(id).nombre} (${plural(n, 'vaso', 'vasos')})`).join('\n');
+  const link = `${location.origin}/?juntada=${gente};${[...tragos].map(t => t.join(':')).join(',')}`;
+  $('#j-mandar').href = enlaceWhatsApp(`Compras para la juntada (${plural(gente, 'persona', 'personas')}):\n${falta.map(x => `• ${x.nombre}: ${x.cantidad}`).join('\n')}`
+    + (hay.length ? `\n\nYa hay:\n${hay.map(x => `• ${x.nombre}: ${x.cantidad}`).join('\n')}` : '') + `\n\nRecetas: ${link}`);
+  $('#j-invitar').href = enlaceWhatsApp(`El menú de la juntada 🍹\n${menu}\n\nRecetas: ${link}`);
+}
+jdlg.addEventListener('click', e => {
+  if (e.target === jdlg) return cerrar();
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.closest('li')?.dataset.id;
+  let foco = '';
+  if (b.dataset.jGente) {
+    juntada.gente = entre(juntada.gente + +b.dataset.jGente, 1, 60);
+    juntada.tragos.forEach((_, k) => juntada.tragos.set(k, juntada.gente));
+    foco = `[data-j-gente="${b.dataset.jGente}"]`;
+  } else if (b.dataset.jVasos) {
+    juntada.tragos.set(id, entre(juntada.tragos.get(id) + +b.dataset.jVasos, 1, 200));
+    foco = `[data-id="${id}"] [data-j-vasos="${b.dataset.jVasos}"]`;
+  } else if ('jSacar' in b.dataset) { juntada.tragos.delete(id); foco = '#j-titulo'; }
+  else if (b.dataset.jSumar) { juntada.tragos.set(b.dataset.jSumar, juntada.gente); foco = `#j-tragos [data-id="${b.dataset.jSumar}"] [data-j-vasos="1"]`; }
+  else if (b.id === 'j-vaciar') { cargarJuntada({ gente: juntada.gente }); foco = '#j-titulo'; }
+  else return;
+  const corrido = $('#j-ideas').scrollLeft;
+  guardarJuntada();
+  $('#j-ideas').scrollLeft = corrido;
+  jdlg.querySelector(foco)?.focus({ preventScroll: true });
+});
+$('#j-lista').addEventListener('change', e => {
+  juntada.marcadas[e.target.checked ? 'add' : 'delete'](e.target.value);
+  anotar(`${CLAVE}-juntada`, { gente: juntada.gente, tragos: [...juntada.tragos], marcadas: [...juntada.marcadas] });
+});
+$('#j-cerrar').addEventListener('click', cerrar);
+jdlg.addEventListener('cancel', e => { e.preventDefault(); cerrar(); });
+
 function ruta() {
   terminarBrindis();
+  const enJuntada = location.hash === '#juntada';
+  if (enJuntada && !jdlg.open) { pintarJuntada(); jdlg.showModal(); jdlg.querySelector('.j-cuerpo').scrollTop = 0; }
+  if (!enJuntada && jdlg.open) jdlg.close();
   const id = location.hash.match(/^#trago\/(.+)$/)?.[1];
   const r = RECETAS.find(x => x.id === id);
-  if (!r) { if (dlg.open) dlg.close(); pantallaEncendida(false); actual = null; desdeLaCarta = false; document.title = 'Con lo que hay: tragos con las botellas que tenés'; return; }
+  if (!r) { if (dlg.open) dlg.close(); pantallaEncendida(false); actual = null; if (!enJuntada) desdeLaCarta = false; document.title = enJuntada ? 'Armá la juntada' : 'Con lo que hay: tragos con las botellas que tenés'; return; }
   actual = r; paso = 0; tandas = 1;
   document.title = `${r.nombre}, paso a paso`;
   pintarReceta();
@@ -288,3 +423,5 @@ $('#guirnalda').innerHTML = `<svg viewBox="0 0 1200 70" preserveAspectRatio="xMi
 
 pintar();
 ruta();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js');

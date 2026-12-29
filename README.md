@@ -9,6 +9,9 @@ Marcás las botellas que tenés en casa y la página te muestra qué tragos pod�
 - Calcula las cantidades para 1, 2 o 4 tragos.
 - Tiene tragos sin alcohol y secciones para brindar y para el verano.
 - Permite compartir cada trago y mandar la lista de compras por WhatsApp.
+- Arma una juntada: elegís tragos y cantidad de gente, y suma todo en una sola lista de compras.
+- Comparte tu barra con un link, para que otros vean qué sale con tus botellas.
+- Guarda tus tragos preferidos y funciona sin internet después de la primera visita.
 - Evita que se apague la pantalla mientras seguís una receta.
 - Junta los tragos de verano en una sección propia y permite buscar por ingrediente.
 - Filtra por sabor y elige un trago por vos si no te decidís.

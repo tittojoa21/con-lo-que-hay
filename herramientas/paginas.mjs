@@ -2,7 +2,7 @@
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { RECETAS, SABORES } from '../js/datos.js';
 import { vasoTerminado } from '../js/dibujos.js';
-import { cantidad, pasoConCantidades, conBotellas, enlaceWhatsApp } from '../js/textos.js';
+import { cantidad, pasoConCantidades, conBotellas, enlaceWhatsApp, cambiosDe } from '../js/textos.js';
 
 const SITIO = 'https://con-lo-que-hay-six.vercel.app';
 const raiz = new URL('../', import.meta.url);
@@ -50,7 +50,7 @@ for (const r of RECETAS) {
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="ficha">
-  <a class="marca" href="/">Con lo que hay</a>
+  <header><a class="marca" href="/">Con lo que hay</a></header>
   <div class="escena ${r.sabor}"><div>${vasoTerminado(r)}</div></div>
   <main class="${r.sabor}">
     <h1>${r.nombre}</h1>
@@ -58,7 +58,8 @@ for (const r of RECETAS) {
     <p class="datos">${r.b.length ? SABORES[r.sabor] : 'Sin alcohol'}${r.rinde ? `. Rinde ${r.rinde} vasos` : ''}</p>
     <a class="boton" href="/#trago/${r.id}">Prepararlo paso a paso</a>
     <h2>Ingredientes</h2>
-    <ul class="ing">${ing.map(([n, c]) => `<li><span>${n}</span><b>${c}</b></li>`).join('')}</ul>
+    <ul class="ing">${ing.map(([n, c]) => `<li><span>${n}</span><b>${c}</b></li>`).join('')}</ul>${cambiosDe(r).length ? `
+    <ul class="cambios">${cambiosDe(r).map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
     <h2>Preparación</h2>
     <ol class="pasos">${pasos.map(p => `<li>${p}</li>`).join('')}</ol>
     <div class="compartir"><a class="wa" href="${enlaceWhatsApp(`Mirá este trago: ${r.nombre} 🍹\n${url}`)}" target="_blank" rel="noopener">Compartir por WhatsApp</a></div>
