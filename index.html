@@ -14,12 +14,34 @@
 </head>
 <body>
   <header class="portada">
-    <h1>Con lo que hay</h1>
-    <p>Tocá las botellas que tenés en casa y mirá qué tragos podés preparar.</p>
+    <div id="guirnalda" class="guirnalda" aria-hidden="true"></div>
+    <div class="lema">
+      <h1>Con lo que hay</h1>
+      <p>Tocá las botellas que tenés en casa y mirá qué tragos podés preparar.</p>
+    </div>
+    <div class="escenario">
+      <svg class="sol" viewBox="-100 -100 200 200" aria-hidden="true">
+        <g class="rayos" fill="#ff6f61"><path id="rayo" d="M-9-58-15-98H15L9-58Z"/><use href="#rayo" transform="rotate(30)"/><use href="#rayo" transform="rotate(60)"/><use href="#rayo" transform="rotate(90)"/><use href="#rayo" transform="rotate(120)"/><use href="#rayo" transform="rotate(150)"/><use href="#rayo" transform="rotate(180)"/><use href="#rayo" transform="rotate(210)"/><use href="#rayo" transform="rotate(240)"/><use href="#rayo" transform="rotate(270)"/><use href="#rayo" transform="rotate(300)"/><use href="#rayo" transform="rotate(330)"/></g>
+        <circle r="52" fill="#ffd34d"/>
+      </svg>
+      <div id="mostrador" class="mostrador"></div>
+    </div>
   </header>
 
   <main>
     <div id="estantes" class="pared"></div>
+
+    <section class="verano" aria-labelledby="titulo-verano">
+      <div class="olas" aria-hidden="true"><svg class="ola atras" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q60 0 120 22T240 22 360 22 480 22 600 22 720 22 840 22 960 22 1080 22 1200 22 1320 22 1440 22V40H0Z"/></svg><svg class="ola adelante" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22Q60 0 120 22T240 22 360 22 480 22 600 22 720 22 840 22 960 22 1080 22 1200 22 1320 22 1440 22V40H0Z"/></svg></div>
+      <div class="cabecera">
+        <div>
+          <h2 id="titulo-verano">Tragos de verano</h2>
+          <p>Bien fríos, con fruta y para compartir.</p>
+        </div>
+        <svg class="flotador" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="42" fill="none" stroke="#3f0d26" stroke-width="31"/><circle r="42" fill="none" stroke="#fff" stroke-width="25"/><circle r="42" fill="none" stroke="#ff6f61" stroke-width="25" stroke-dasharray="33 33"/></svg>
+      </div>
+      <ul id="lista-verano" class="tira" tabindex="0" aria-label="Tragos de verano"></ul>
+    </section>
 
     <section id="carta" class="carta" aria-labelledby="titulo-carta">
       <div class="cabecera">
@@ -29,8 +51,11 @@
         </div>
         <button type="button" id="sorpresa" class="boton">Elegí por mí</button>
       </div>
+      <label class="busca"><span>Buscar por trago o ingrediente</span>
+        <input id="buscar" type="search" placeholder="Maracuyá, coca, menta…" autocomplete="off"></label>
       <div id="sabores" class="sabores" role="group" aria-label="Filtrar por sabor"></div>
       <ul id="tragos" class="tragos"></ul>
+      <p class="mas"><button type="button" id="mas-tragos" class="boton"></button></p>
 
       <section id="casi" class="casi" hidden>
         <h2>Con una botella más</h2>
