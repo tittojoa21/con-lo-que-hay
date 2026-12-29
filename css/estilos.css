@@ -42,6 +42,7 @@ h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1.05; te
 .portada p { font-size: clamp(1.1rem, 2.2vw, 1.45rem); line-height: 1.35; max-width: 34ch; margin-top: 26px; }
 .atajo { display: inline-flex; align-items: center; min-height: 48px; margin-top: 20px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--luz); color: var(--luz); font-weight: 700; }
 .atajo:hover { background: var(--luz); color: var(--bordo-hondo); }
+.lema { position: relative; z-index: 1; }
 .escenario { position: relative; margin-top: 28px; height: 200px; display: flex; align-items: flex-end; justify-content: center; }
 .sol { position: absolute; width: 400px; height: 400px; left: 50%; bottom: -200px; margin-left: -200px; }
 .rayos { animation: girar 60s linear infinite; }
@@ -217,7 +218,7 @@ footer { padding: 32px var(--margen) 32px; background: var(--bordo-hondo); color
   .portada h1 { font-size: clamp(4.600rem, 10.500vw, 8.800rem); }
   .lema { padding-bottom: 56px; }
   .escenario { height: 330px; margin-top: 0; }
-  .sol { width: 660px; height: 660px; margin-left: -330px; bottom: -330px; }
+  .sol { --s: min(660px, 56vw); width: var(--s); height: var(--s); margin-left: calc(var(--s) / -2); bottom: calc(var(--s) / -2); }
   .mostrador { max-width: 640px; }
   .tragos { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 }
