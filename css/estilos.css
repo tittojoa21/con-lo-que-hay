@@ -197,7 +197,7 @@ footer { padding: 32px var(--margen) 32px; background: var(--bordo-hondo); color
 /* Celulares angostos y acostados */
 @media (max-width: 599px) { .noche .cabecera > div { max-width: 58%; } }
 #r-progreso, .controles .boton { white-space: nowrap; }
-@media (max-width: 359px) { .barra { gap: 6px; padding-inline: 10px; } .barra .boton { padding-inline: 14px; } .controles { padding-inline: 12px; gap: 4px; } .controles .boton { padding-inline: 12px; } #r-progreso { font-size: .95rem; } }
+@media (max-width: 359px) { .ing.doble li { grid-template-columns: minmax(0, 1fr) 4.600rem 5.600rem; gap: 4px; font-size: .95rem; } .barra { gap: 6px; padding-inline: 10px; } .barra .boton { padding-inline: 14px; } .controles { padding-inline: 12px; gap: 4px; } .controles .boton { padding-inline: 12px; } #r-progreso { font-size: .95rem; } }
 @media (max-height: 480px) and (max-width: 819px) {
   .marco { grid-template: minmax(0, 1fr) auto / 34% 66%; }
   .escena { grid-row: 1 / 3; }
