@@ -108,7 +108,7 @@
   <dialog id="receta" class="receta" aria-labelledby="r-nombre">
     <div class="marco">
       <button type="button" id="r-cerrar" class="cerrar" aria-label="Cerrar receta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
-      <div class="escena"><div id="r-vaso"></div></div>
+      <div class="escena"><div id="r-vaso"></div><p id="r-cartel" class="cartel" hidden></p></div>
       <div id="r-cuerpo" class="cuerpo">
         <h2 id="r-nombre"></h2>
         <p id="r-bajada"></p>
@@ -116,12 +116,12 @@
         <h3>Ingredientes</h3>
         <div id="r-tandas" class="tandas" role="group" aria-label="Cantidad a preparar"></div>
         <ul id="r-ing" class="ing"></ul>
-        <p id="r-total" class="total" hidden></p>
         <div class="compartir">
           <a id="r-compartir" class="wa" target="_blank" rel="noopener">Compartir por WhatsApp</a>
           <a id="r-lista" target="_blank" rel="noopener">Mandar lista de compras</a>
         </div>
         <h3>Preparación</h3>
+        <p id="r-total" class="total" hidden></p>
         <ol id="r-pasos" class="pasos"></ol>
       </div>
       <div class="controles">

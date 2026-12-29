@@ -161,7 +161,7 @@ footer { padding: 32px var(--margen) 32px; background: var(--bordo-hondo); color
 .receta { border: 0; padding: 0; margin: auto; width: 100%; max-width: none; height: 100dvh; max-height: none; color: var(--bordo-hondo); background: #fff; }
 .receta::backdrop { background: rgb(40 5 22 / .78); }
 .marco { position: relative; height: 100%; display: grid; grid-template-rows: 34dvh minmax(0, 1fr) auto; }
-.escena { background: repeating-conic-gradient(from 0deg at 50% 62%, rgb(255 255 255 / .2) 0 10deg, transparent 10deg 20deg), var(--c); display: grid; place-items: center; min-height: 0; padding: 14px; }
+.escena { position: relative; background: repeating-conic-gradient(from 0deg at 50% 62%, rgb(255 255 255 / .2) 0 10deg, transparent 10deg 20deg), var(--c); display: grid; place-items: center; min-height: 0; padding: 14px; }
 .escena > div { height: calc(34dvh - 28px); width: 100%; }
 .cerrar { position: absolute; z-index: 2; top: 12px; right: 12px; width: 48px; height: 48px; padding: 14px; border-radius: 50%; background: var(--bordo-hondo); }
 .cerrar path { stroke: #fff; stroke-width: 3.500; stroke-linecap: round; }
@@ -175,7 +175,11 @@ footer { padding: 32px var(--margen) 32px; background: var(--bordo-hondo); color
 .tandas button[aria-pressed=true] { background: var(--bordo); color: #fff; }
 .ing li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #e2d3da; }
 .ing b { white-space: nowrap; }
-.total { margin-top: 12px; }
+.ing.doble li { display: grid; grid-template-columns: minmax(0, 1fr) 5.200rem 6rem; gap: 8px; align-items: baseline; }
+.ing.doble li > :not(:first-child) { text-align: right; }
+.ing.doble .titulos { font-size: .92rem; font-weight: 600; }
+.total { margin-bottom: 12px; padding: 10px 14px; border-left: 4px solid var(--bordo); background: #f7eef2; font-weight: 600; }
+.cartel { position: absolute; left: 12px; top: 16px; padding: 6px 14px; border-radius: 999px; background: var(--bordo-hondo); color: #fff; font-weight: 600; }
 .compartir { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .compartir a { flex: 1 1 200px; min-height: 48px; display: grid; place-items: center; padding: 8px 14px; border: 2px solid var(--bordo); border-radius: 999px; font-weight: 600; text-align: center; }
 .compartir .wa { background: #0f7a4d; border-color: #0f7a4d; color: #fff; }

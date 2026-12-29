@@ -139,9 +139,13 @@ $('#sorpresa').addEventListener('click', () => {
 const dlg = $('#receta');
 let actual = null, paso = 0, tandas = 1, desdeLaCarta = false;
 
-const conCantidades = txt => pasoConCantidades(txt, actual, tandas, c => `<b>${c}</b>`);
+const conCantidades = txt => pasoConCantidades(txt, actual, 1, c => `<b>${c}</b>`);
 const ENVASES = { melon: ['melón', 'melones'], sandia: ['sandía', 'sandías'], viajero: ['viajero', 'viajeros'], tanda: ['tanda', 'tandas'] };
 const envase = () => actual.medida ? ENVASES[actual.medida] : actual.vaso === 'jarra' ? ['jarra', 'jarras'] : ['trago', 'tragos'];
+
+// Cómo se llama el recipiente donde va cada trago: "cada copa", "cada vaso"
+const recipiente = () => actual.medida === 'tanda' || !['largo', 'corto', 'copa', 'copon', 'flauta', 'chopp'].includes(actual.vaso)
+  ? envase()[0] : { largo: 'vaso', corto: 'vaso', chopp: 'chopp' }[actual.vaso] || 'copa';
 
 function pintarReceta() {
   const [uno, varios] = envase();
@@ -152,9 +156,14 @@ function pintarReceta() {
   $('#r-datos').textContent = `${SABORES[r.sabor]}${r.rinde ? `. Rinde ${r.rinde * tandas} vasos` : ''}`;
   $('#r-tandas').innerHTML = [1, 2, 4].map(t =>
     `<button type="button" data-tandas="${t}" aria-pressed="${t === tandas}">${plural(t, uno, varios)}</button>`).join('');
-  $('#r-ing').innerHTML = r.ing.map(i => `<li><span>${i[0]}</span>${i[1] ? `<b>${cantidad(i, tandas)}</b>` : '<b>a gusto</b>'}</li>`).join('');
-  $('#r-total').hidden = tandas === 1;
-  $('#r-total').textContent = `Las cantidades son el total para ${tandas} ${varios}. Repartilas en partes iguales.`;
+  const varias = tandas > 1, cada = recipiente();
+  $('#r-ing').classList.toggle('doble', varias);
+  $('#r-ing').innerHTML = (varias ? `<li class="titulos"><span>Ingrediente</span><span>Por ${cada}</span><b>Total</b></li>` : '')
+    + r.ing.map(i => `<li><span>${i[0]}</span>${varias ? `<span>${i[1] ? cantidad(i) : ''}</span>` : ''}<b>${i[1] ? cantidad(i, tandas) : 'a gusto'}</b></li>`).join('');
+  $('#r-total').hidden = !varias;
+  $('#r-total').textContent = `Las medidas de los pasos son para 1 ${cada}. Repetilos ${tandas} veces, una por cada ${cada}.`;
+  $('#r-cartel').hidden = !varias;
+  $('#r-cartel').textContent = `Medidas para 1 ${cada}`;
   $('#r-pasos').innerHTML = r.pasos.map(([t], i) =>
     `<li><button type="button" data-paso="${i}">${conCantidades(t)}</button></li>`).join('');
   const lista = r.ing.map(i => `• ${i[0]}${i[1] ? `: ${cantidad(i, tandas)}` : ''}`).join('\n');
