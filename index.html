@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Con lo que hay: tragos con las botellas que tenés</title>
+  <meta name="description" content="Marcá las botellas que tenés en casa y mirá qué tragos podés preparar, con recetas ilustradas paso a paso.">
+  <meta name="theme-color" content="#5a1233">
+  <meta property="og:title" content="Con lo que hay">
+  <meta property="og:description" content="Marcá tus botellas y mirá qué tragos te salen, paso a paso.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/sansita-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="portada">
+    <h1>Con lo que hay</h1>
+    <p>Tocá las botellas que tenés en casa y mirá qué tragos podés preparar.</p>
+  </header>
+
+  <main>
+    <div id="estantes" class="pared"></div>
+
+    <section id="carta" class="carta" aria-labelledby="titulo-carta">
+      <div class="cabecera">
+        <div aria-live="polite">
+          <h2 id="titulo-carta" tabindex="-1">Toda la carta</h2>
+          <p id="bajada-carta"></p>
+        </div>
+        <button type="button" id="sorpresa" class="boton">Elegí por mí</button>
+      </div>
+      <div id="sabores" class="sabores" role="group" aria-label="Filtrar por sabor"></div>
+      <ul id="tragos" class="tragos"></ul>
+
+      <section id="casi" class="casi" hidden>
+        <h2>Con una botella más</h2>
+        <ul id="lista-casi"></ul>
+        <button type="button" id="mas-casi" class="boton"></button>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <p>Para mayores de 18 años. Bebé con moderación y, si tomaste, no manejes.</p>
+  </footer>
+
+  <div id="barra" class="barra" hidden>
+    <span id="barra-texto"></span>
+    <button type="button" id="vaciar">Vaciar</button>
+    <button type="button" id="barra-ver" class="boton"></button>
+  </div>
+
+  <dialog id="receta" class="receta" aria-labelledby="r-nombre">
+    <div class="marco">
+      <button type="button" id="r-cerrar" class="cerrar" aria-label="Cerrar receta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
+      <div class="escena"><div id="r-vaso"></div></div>
+      <div id="r-cuerpo" class="cuerpo">
+        <h2 id="r-nombre"></h2>
+        <p id="r-bajada"></p>
+        <p id="r-datos" class="datos"></p>
+        <h3>Ingredientes</h3>
+        <div id="r-tandas" class="tandas" role="group" aria-label="Cantidad a preparar"></div>
+        <ul id="r-ing" class="ing"></ul>
+        <p id="r-total" class="total" hidden></p>
+        <h3>Preparación</h3>
+        <ol id="r-pasos" class="pasos"></ol>
+      </div>
+      <div class="controles">
+        <button type="button" id="r-atras">Atrás</button>
+        <span id="r-progreso" aria-live="polite"></span>
+        <button type="button" id="r-siguiente" class="boton"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p>Esta página necesita JavaScript para mostrar las recetas.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

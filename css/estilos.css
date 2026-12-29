@@ -1,0 +1,154 @@
+@font-face { font-family: Sansita; src: url(../fonts/sansita-800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Asap; src: url(../fonts/asap.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --bordo: #5a1233;
+  --bordo-hondo: #3f0d26;
+  --azulejo: #bfe0da;
+  --junta: #a5cfc8;
+  --luz: #ffd34d;
+  --blanco: #fff;
+  --fresco: #b7e3a8;
+  --amargo: #ff9d8f;
+  --dulce: #ffcf5c;
+  --fuerte: #a9c4f5;
+  --titulo: Sansita, Georgia, serif;
+  --margen: clamp(16px, 4vw, 56px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.5 Asap, system-ui, sans-serif; color: var(--bordo-hondo); background: var(--bordo); }
+body.con-barra { padding-bottom: 76px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ul, ol { list-style: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+svg { display: block; width: 100%; height: 100%; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1.05; text-wrap: balance; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #1c4fd1; outline-offset: 2px; }
+.carta :focus-visible, .barra :focus-visible, footer :focus-visible { outline-color: var(--luz); }
+#titulo-carta:focus { outline: 0; }
+
+.boton { background: var(--luz); color: var(--bordo-hondo); font-weight: 700; padding: 12px 20px; border-radius: 999px; min-height: 48px; }
+.boton:hover { background: #ffe07f; }
+
+/* Portada */
+.portada { background: var(--bordo); color: var(--blanco); padding: clamp(28px, 6vw, 64px) var(--margen) clamp(24px, 4vw, 44px); }
+.portada h1 { font-size: clamp(3.4rem, 13vw, 9rem); line-height: .88; letter-spacing: -.02em; color: var(--luz); }
+.portada p { font-size: clamp(1.1rem, 2.2vw, 1.45rem); line-height: 1.35; max-width: 34ch; margin-top: 16px; }
+
+/* Pared de azulejos con estantes */
+.pared {
+  padding: 28px var(--margen) 48px;
+  background:
+    linear-gradient(var(--junta) 2px, transparent 2px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--junta) 2px, transparent 2px) 0 0 / 56px 56px,
+    var(--azulejo);
+}
+.estante { max-width: 1240px; margin: 0 auto; }
+.estante + .estante { margin-top: 36px; }
+.estante h2 { font-size: 1.5rem; margin-bottom: 4px; }
+.fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); --alto: 210px; }
+.botella { display: flex; flex-direction: column; position: relative; height: var(--alto); }
+.botella .dibujo { position: relative; height: 150px; padding: 10px 6px 0; display: flex; justify-content: center; align-items: flex-end; }
+.botella svg { height: 132px; width: auto; transition: transform .22s cubic-bezier(.3, 1.6, .5, 1); transform-origin: bottom; position: relative; }
+.botella .dibujo::before { content: ''; position: absolute; inset: 10px 4px 0; border-radius: 999px 999px 0 0; background: var(--luz); transform: scaleY(0); transform-origin: bottom; transition: transform .22s ease-out; }
+/* La tabla del estante lleva los nombres */
+.botella .nombre { flex: none; height: 44px; display: grid; place-items: center; padding: 0 4px; background: var(--bordo); border-top: 5px solid #8a2a55; color: var(--blanco); font-size: .88rem; font-weight: 600; line-height: 1.05; text-align: center; }
+.botella:hover svg { transform: rotate(-3deg); }
+.botella[aria-pressed=true] svg { transform: scale(1.06); }
+.botella[aria-pressed=true] .dibujo::before { transform: none; }
+.botella[aria-pressed=true] .nombre { background: var(--luz); color: var(--bordo-hondo); border-top-color: #e0a800; }
+.botella[aria-pressed=true]::after { content: ''; position: absolute; right: 8px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--bordo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.botella:focus-visible { z-index: 1; }
+
+/* Carta */
+.carta { padding: 48px var(--margen) 56px; color: var(--blanco); scroll-margin-top: 0; }
+.carta > * { max-width: 1240px; margin-inline: auto; }
+.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px; }
+.cabecera h2 { font-size: clamp(2.2rem, 6vw, 4rem); }
+.cabecera p { margin-top: 8px; }
+.sabores { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 24px; }
+.sabor { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--c, #fff); font-weight: 600; }
+.sabor[aria-pressed=true] { background: var(--c, #fff); color: var(--bordo-hondo); }
+.fresco { --c: var(--fresco); } .amargo { --c: var(--amargo); } .dulce { --c: var(--dulce); } .fuerte { --c: var(--fuerte); }
+
+.tragos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(158px, 46%), 1fr)); gap: 10px; }
+.tragos li { display: grid; }
+.trago { display: flex; flex-direction: column; background: var(--c); color: var(--bordo-hondo); padding: 16px 14px; border-radius: 6px; }
+.trago .vaso { height: 150px; margin-bottom: 12px; transition: transform .2s; }
+.trago:hover .vaso { transform: translateY(-4px) rotate(2deg); }
+.trago strong { font: 800 1.3rem/1.08 var(--titulo); }
+.trago .con { font-size: .92rem; line-height: 1.25; margin-top: 4px; }
+
+.casi { margin-top: 56px !important; }
+.casi h2 { font-size: 1.9rem; margin-bottom: 12px; }
+.casi ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); column-gap: 32px; margin-bottom: 20px; }
+.casi li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #8a4767; }
+.casi a { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.casi a:hover strong { text-decoration: underline; }
+.casi .vaso { width: 40px; height: 50px; flex: none; }
+.casi li button { flex: none; max-width: 48%; min-height: 44px; padding: 6px 14px; border: 2px solid var(--luz); color: var(--luz); border-radius: 999px; font-weight: 600; font-size: .95rem; line-height: 1.15; }
+.casi li button:hover { background: var(--luz); color: var(--bordo-hondo); }
+
+footer { padding: 24px var(--margen) 32px; background: var(--bordo-hondo); color: #f3dbe5; }
+
+.barra { position: fixed; inset: auto 0 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px var(--margen) calc(12px + env(safe-area-inset-bottom)); background: var(--bordo-hondo); color: var(--blanco); font-weight: 600; }
+.barra #vaciar { min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; font-weight: 400; }
+.barra .boton { margin-left: auto; }
+
+/* Receta */
+.receta { border: 0; padding: 0; margin: auto; width: 100%; max-width: none; height: 100dvh; max-height: none; color: var(--bordo-hondo); background: #fff; }
+.receta::backdrop { background: rgb(40 5 22 / .78); }
+.marco { position: relative; height: 100%; display: grid; grid-template-rows: 34dvh minmax(0, 1fr) auto; }
+.escena { background: var(--c); display: grid; place-items: center; min-height: 0; padding: 14px; }
+.escena > div { height: calc(34dvh - 28px); width: 100%; }
+.cerrar { position: absolute; z-index: 2; top: 12px; right: 12px; width: 48px; height: 48px; padding: 14px; border-radius: 50%; background: var(--bordo-hondo); }
+.cerrar path { stroke: #fff; stroke-width: 3.500; stroke-linecap: round; }
+.cuerpo { overflow-y: auto; overscroll-behavior: contain; padding: 24px 20px 32px; }
+.cuerpo h2 { font-size: clamp(2.3rem, 8vw, 3.6rem); }
+.cuerpo h2 + p { margin-top: 8px; font-size: 1.15rem; line-height: 1.4; max-width: 44ch; }
+.datos { display: inline-block; margin-top: 12px; padding: 2px 12px; background: var(--c); border-radius: 999px; font-weight: 600; }
+.cuerpo h3 { font-size: 1.6rem; margin: 28px 0 12px; }
+.tandas { display: flex; gap: 6px; margin-bottom: 8px; }
+.tandas button { flex: 1; max-width: 130px; min-height: 44px; border: 2px solid var(--bordo); border-radius: 6px; font-weight: 600; }
+.tandas button[aria-pressed=true] { background: var(--bordo); color: #fff; }
+.ing li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #e2d3da; }
+.ing b { white-space: nowrap; }
+.total { margin-top: 12px; }
+.pasos { counter-reset: p; }
+.pasos li { counter-increment: p; }
+.pasos button { position: relative; width: 100%; text-align: left; padding: 14px 14px 14px 58px; border-radius: 6px; line-height: 1.4; }
+.pasos button::before { content: counter(p); position: absolute; left: 12px; top: 10px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--bordo); font: 800 1.05rem/1 var(--titulo); }
+.pasos .hecho button::before { background: var(--bordo); color: #fff; }
+.pasos [aria-current] button { background: var(--c); font-size: 1.15rem; }
+.pasos [aria-current] button::before { background: #fff; }
+.controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e2d3da; }
+.controles #r-atras { min-height: 48px; padding: 0 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.controles #r-atras:disabled { visibility: hidden; }
+
+@media (min-width: 820px) {
+  .receta { width: min(1080px, 94vw); height: min(760px, 92dvh); border-radius: 10px; }
+  .marco { grid-template: minmax(0, 1fr) auto / 42% 58%; }
+  .escena { grid-row: 1 / 3; padding: 40px; }
+  .escena > div { height: min(520px, 70dvh); }
+  .cuerpo { padding: 40px 84px 32px 40px; }
+
+  .controles { padding-inline: 40px; }
+  .fila { grid-template-columns: repeat(9, 1fr); }
+  .tragos { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+}
+
+/* Movimiento: solo cuando se avanza un paso */
+.sube { transform-box: fill-box; transform-origin: bottom; animation: sube .7s ease-out; }
+.cae { animation: cae .45s cubic-bezier(.3, 1.3, .6, 1); }
+.aparece { animation: aparece .5s .25s ease-out both; }
+.batiendo { transform-origin: 50% 60%; animation: batir .16s 9 alternate ease-in-out; }
+@keyframes sube { from { transform: scaleY(0); } }
+@keyframes cae { from { transform: translateY(-120px); } }
+@keyframes aparece { from { opacity: 0; } }
+@keyframes batir { from { transform: rotate(-7deg) translateY(-6px); } to { transform: rotate(7deg) translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
